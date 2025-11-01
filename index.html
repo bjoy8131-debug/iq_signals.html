@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>IQ Signals & Course — Saud</title>
+<meta name="description" content="صفحة إشارات IQ Option + كورس مدمج - استخدم الأسعار الحقيقية أو انسخ من TradingView" />
+<style>
+  :root{
+    --bg:#0f1720; --card:#122029; --accent:#16a085; --muted:#9aa8af; --danger:#e74c3c;
+    --glass: rgba(255,255,255,0.03);
+  }
+  html,body{height:100%;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial; background:var(--bg); color:#e6f0f0;}
+  header{background:linear-gradient(90deg,#0f1720 0,#092028 100%);padding:16px 14px;border-bottom:1px solid rgba(255,255,255,0.03);display:flex;align-items:center;gap:12px}
+  header h1{margin:0;font-size:18px;color:var(--accent)}
+  main{padding:14px;max-width:980px;margin:12px auto}
+  .top{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .card{background:var(--card);border-radius:10px;padding:12px;box-shadow:0 6px 18px rgba(0,0,0,0.45);min-width:0}
+  .controls{display:flex;gap:8px;flex-wrap:wrap}
+  select,button,input,textarea{background:var(--glass);border:1px solid rgba(255,255,255,0.03);color:#e6f0f0;padding:8px;border-radius:8px}
+  .timeBtns button{background:#17343a;border:0;color:#cfeee8;padding:8px 10px;border-radius:8px;cursor:pointer}
+  .timeBtns button.active{background:var(--accent);color:#061917;font-weight:700}
+  .marketSelect{min-width:180px}
+  .big{font-size:22px;font-weight:700;color:#fff}
+  .signalRow{display:flex;gap:12px;align-items:center;margin-top:12px}
+  .signalCard{flex:1;padding:14px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), transparent);display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .sigType{font-weight:800;padding:8px 12px;border-radius:8px}
+  .buy{background:linear-gradient(90deg,#1b7e57,#2ecc71);color:#021510}
+  .sell{background:linear-gradient(90deg,#8f2b2b,#e74c3c);color:#2b0606}
+  .confidence{font-weight:700;color:#f6d365}
+  .reason{font-size:13px;color:var(--muted);margin-top:8px}
+  .course{margin-top:18px}
+  .course h3{margin:0 0 8px 0;color:var(--accent)}
+  .course ul{margin:0;padding-left:18px;color:var(--muted)}
+  footer{padding:14px;text-align:center;color:var(--muted);font-size:13px}
+  .flexCols{display:flex;gap:12px;flex-wrap:wrap}
+  .col{flex:1;min-width:260px}
+  textarea{min-height:130px;resize:vertical;width:100%}
+  .small{font-size:13px;color:var(--muted)}
+  .hint{font-size:12px;color:#9fbfb7}
+  .btn-primary{background:var(--accent);color:#031716;border:0;padding:10px 12px;border-radius:8px;cursor:pointer}
+  .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.03);color:#dceee8}
+  .status{margin-top:8px;font-size:13px;color:var(--muted)}
+  @media(max-width:640px){
+    .signalRow{flex-direction:column}
+    header h1{font-size:15px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>IQ Signals & Course — Saud</h1>
+  <div class="small">مستقل • إشارات حقيقية عند إدخال الأسعار • للاستخدام اليدوي على IQ Option</div>
+</header>
+
+<main>
+  <section class="top card">
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:260px">
+      <div class="small">اختر السوق</div>
+      <select id="market" class="marketSelect">
+        <option value="EURUSD">EUR / USD</option>
+        <option value="GBPUSD">GBP / USD</option>
+        <option value="USDJPY">USD / JPY</option>
+        <option value="XAUUSD">GOLD (XAU/USD)</option>
+        <option value="USOIL">OIL (WTI)</option>
+        <option value="BTCUSD">BTC / USD</option>
+        <option value="SPX">S&P 500</option>
+      </select>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="small">اختر وقت الخيار (دقائق)</div>
+      <div class="timeBtns" id="timeBtns">
+        <button data-min="1" class="active">1</button>
+        <button data-min="2">2</button>
+        <button data-min="3">3</button>
+        <button data-min="4">4</button>
+        <button data-min="5">5</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:160px">
+      <div class="small">تحديث تلقائي (ثواني)</div>
+      <input id="autoRefresh" type="number" value="5" min="0" step="1" style="width:120px" />
+      <div class="hint">0 = إيقاف التحديث التلقائي</div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:220px">
+      <div class="small">مصدر السعر (الصق أسعار الإغلاق)</div>
+      <div class="hint">يمكنك نسخ قائمة أسعار إغلاق مفصولة بفواصل أو سطر جديد (آخرها السعر الأحدث)</div>
+      <button class="btn-primary" id="pasteBtn">لصق من الحافظة (Clipboard)</button>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:12px">
+    <div class="flexCols">
+      <div class="col">
+        <div class="small">أدخل/لصق أسعار الإغلاق (أحدث سعر آخر سطر)</div>
+        <textarea id="priceInput" placeholder="مثال: 1.0672,1.0670,1.0665,1.0678 ..."></textarea>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="btn-primary" id="useMock">استخدم بيانات تجريبية</button>
+          <button class="btn-ghost" id="analyzeBtn">حلل الآن</button>
+          <button class="btn-ghost" id="clearBtn">مسح</button>
+        </div>
+        <div class="status" id="status">الحالة: جاهز لتحليل الأسعار.</div>
+      </div>
+
+      <div class="col">
+        <div class="big">الإشارة الحالية</div>
+        <div class="signalRow">
+          <div class="signalCard">
+            <div>
+              <div id="sigType" class="sigType">—</div>
+              <div class="reason" id="reasons">لم تدخل بيانات بعد.</div>
+            </div>
+            <div style="text-align:right">
+              <div class="confidence" id="confText">—%</div>
+              <div class="small" id="lastUpdate">آخر تحديث: —</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:10px">
+          <div class="small">تفاصيل (لماذا الإشارة):</div>
+          <div class="card" style="margin-top:8px;padding:12px">
+            <div id="detailText" class="small">لا توجد تفاصيل بعد. اضغط "حلل الآن" بعد لصق الأسعار.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="course card">
+    <h3>🚨 كورس IQ Option — مختصر وعملي</h3>
+    <ul>
+      <li><strong>أساسيات:</strong> فهم المنصة، اختيار الأصل، تحديد مدة الخيار، إدارة رأس المال.</li>
+      <li><strong>استراتيجيات قوية:</strong> Trend-following, Reversal at S/R, Momentum entries (MACD+RSI).</li>
+      <li><strong>القمم والقيعان:</strong> استخدام مستويات الدعم والمقاومة للانعكاس والتأكيد.</li>
+      <li><strong>التعامل مع الانعكاسات:</strong> انتظار الاختراق الكاذب ثم الدخول بعد التأكيد (إغلاق الشمعة).</li>
+      <li><strong>تحليل السوق:</strong> التأكد من الترند في فريم أعلى (HTF) قبل الدخول على الإطارات الصغيرة.</li>
+      <li><strong>نقطة مهمة:</strong> لا تدخل بدون وقف خسارة واضح وحجم مناسب، استخدم إشارات عالية الثقة فقط.</li>
+    </ul>
+  </section>
+
+  <section class="card" style="margin-top:12px">
+    <div class="small">ملاحظات تقنية:</div>
+    <ul class="small">
+      <li>الصفحة تعمل محليًا على Safari. لإشارات حقيقية تلقائيًا يمكن لاحقًا ربطها بمصدر بيانات (TradingView/Market API).</li>
+      <li>هذا الموقع مستقل: يعطي إشارات تحليلية للاستخدام اليدوي على IQ Option.</li>
+      <li>لتحليل حقيقي، الصق آخر ~50–200 سعر إغلاق (أكبر عدد → أفضل دقة).</li>
+    </ul>
+  </section>
+</main>
+
+<footer>© Saud — Signals tool • استخدم بمسؤولية. لا ضمانات. النتائج تعتمد على البيانات وقراراتك.</footer>
+
+<script>
+/* ========== أداة مؤشرات بسيطة (EMAs, MACD, RSI) ========== */
+/* دوال حسابية صغيرة */
+function ema(values, period) {
+  const k = 2/(period+1);
+  let out = [];
+  // إذا كانت البيانات غير كافية لمتوسط الفترة، نرجع null في البداية
+  if (values.length < period) return values.map(() => null);
+
+  // حساب أول قيمة كـ SMA (أفضل ممارسة)
+  let sum = 0;
+  for(let i = 0; i < period; i++) sum += values[i];
+  let prev = sum / period;
+  
+  // ملء القائمة بـ null قبل النقطة التي يبدأ فيها الـ EMA
+  for(let i = 0; i < period - 1; i++) out.push(null);
+  out.push(prev);
+
+  for(let i = period; i < values.length; i++){
+    prev = (values[i] * k) + (prev * (1 - k));
+    out.push(prev);
+  }
+  return out;
+}
+
+function macd(values, fast=12, slow=26, sig=9){
+  if(values.length < slow) return {macd:[],signal:[],hist:[]};
+  const emaFast = ema(values, fast);
+  const emaSlow = ema(values, slow);
+  let macdLine = [];
+  
+  // حساب MACD Line
+  for(let i=0;i<values.length;i++){
+    if(emaFast[i] === null || emaSlow[i] === null){
+      macdLine.push(null);
+    } else {
+      macdLine.push(emaFast[i] - emaSlow[i]);
+    }
+  }
+
+  // MACD Signal Line
+  const validMacd = macdLine.filter(n => n !== null);
+  const signal = ema(validMacd, sig);
+  
+  // إعادة ربط الإشارة بالقائمة الأصلية للحجم
+  let fullSignal = macdLine.map(() => null);
+  let signalIndex = 0;
+  for(let i = 0; i < fullSignal.length; i++){
+    if(macdLine[i] !== null){
+      fullSignal[i] = signal[signalIndex] || null;
+      signalIndex++;
+    }
+  }
+
+  // MACD Histogram
+  let hist = [];
+  for(let i=0;i<values.length;i++){
+    if(macdLine[i] !== null && fullSignal[i] !== null){
+      hist.push(macdLine[i] - fullSignal[i]);
+    } else {
+      hist.push(null);
+    }
+  }
+  
+  return {macd:macdLine, signal:fullSignal, hist:hist};
+}
+
+function rsi(values, period=14){
+  let out=[];
+  if(values.length <= period) return values.map(() => null);
+
+  let changes = [];
+  for(let i = 1; i < values.length; i++) {
+    changes.push(values[i] - values[i-1]);
+  }
+
+  // الحساب الأولي لـ Avg Gain و Avg Loss (SMA)
+  let initialGains = 0;
+  let initialLosses = 0;
+  for(let i = 0; i < period; i++) {
+    let change = changes[i];
+    initialGains += Math.max(0, change);
+    initialLosses += Math.max(0, -change);
+  }
+
+  let avgGain = initialGains / period;
+  let avgLoss = initialLosses / period;
+
+  // ملء القائمة بـ null قبل النقطة التي يبدأ فيها الـ RSI
+  for(let i = 0; i <= period; i++) out.push(null);
+
+  // حساب أول RSI
+  let rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
+  out.push(100 - (100 / (1 + rs)));
+
+  // الحساب اللاحق باستخدام Wilder's Smoothing (EMA)
+  for(let i = period + 1; i < values.length; i++){
+    let change = changes[i-1]; // لأن changes تبدأ من النقطة الثانية
+    let gain = Math.max(0, change);
+    let loss = Math.max(0, -change);
+
+    avgGain = ((avgGain * (period - 1)) + gain) / period;
+    avgLoss = ((avgLoss * (period - 1)) + loss) / period;
+    
+    rs = avgLoss === 0 ? 100 : avgGain / avgLoss;
+    out.push(100 - (100 / (1 + rs)));
+  }
+
+  return out;
+}
+
+/* ========== واجهة وتعامل مع المستخدم ========== */
+const priceInput = document.getElementById('priceInput');
+const analyzeBtn = document.getElementById('analyzeBtn');
+const useMock = document.getElementById('useMock');
+const clearBtn = document.getElementById('clearBtn');
+const pasteBtn = document.getElementById('pasteBtn');
+const status = document.getElementById('status');
+const sigType = document.getElementById('sigType');
+const confText = document.getElementById('confText');
+const reasons = document.getElementById('reasons');
+const detailText = document.getElementById('detailText');
+const lastUpdate = document.getElementById('lastUpdate');
+const timeBtns = document.getElementById('timeBtns');
+const marketSelect = document.getElementById('market');
+const autoRefresh = document.getElementById('autoRefresh');
+
+let selectedMin = 1;
+timeBtns.querySelectorAll('button').forEach(b=>{
+  b.addEventListener('click', ()=> {
+    timeBtns.querySelectorAll('button').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    selectedMin = parseInt(b.dataset.min);
+  });
+});
+
+/* mock data generator (random walk) */
+function generateMock(n=180, start=1.1000, vol=0.0009){
+  let arr = [start];
+  for(let i=1;i<n;i++){
+    let change = (Math.random()*2-1)*vol;
+    arr.push( +(arr[i-1] + change).toFixed(6) );
+  }
+  return arr;
+}
+
+/* قراءة الحافظة (محاولة) */
+pasteBtn.addEventListener('click', async ()=>{
+  try{
+    // تتطلب صلاحية من المتصفح (قد لا تعمل على كل الهواتف)
+    const text = await navigator.clipboard.readText(); 
+    priceInput.value = text;
+    status.textContent = 'الحافظة تم لصقها. اضغط "حلل الآن".';
+  }catch(e){
+    status.textContent = 'فشل في الوصول إلى الحافظة. الصق يدويًا.';
+  }
+});
+
+/* استخدام بيانات تجريبية */
+useMock.addEventListener('click', ()=>{
+  const arr = generateMock(180, 1.1000, 0.0009);
+  priceInput.value = arr.join(',');
+  status.textContent = 'تم إدخال بيانات تجريبية. اضغط "حلل الآن".';
+});
+
+/* مسح */
+clearBtn.addEventListener('click', ()=>{
+  priceInput.value='';
+  status.textContent='تم المسح.';
+  sigType.textContent='—'; sigType.className='sigType'; confText.textContent='—%'; reasons.textContent='لم تدخل بيانات بعد.'; detailText.textContent='لا توجد تفاصيل بعد.'; lastUpdate.textContent='آخر تحديث: —';
+});
+
+/* تحليل البيانات */
+function parsePrices(text){
+  if(!text) return null;
+  // تحويل نص ل array أرقام - نقبل فواصل أو أسطر
+  let parts = text.replace(/\r/g,'\n').split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean);
+  let nums = parts.map(p=>parseFloat(p)).filter(n=>!isNaN(n));
+  return nums;
+}
+
+function analyzeAndSignal(){
+  const raw = priceInput.value.trim();
+  let prices = parsePrices(raw);
+  
+  if(!prices || prices.length < 50){
+    status.textContent = 'أدخل على الأقل ~50 سعر إغلاق (لتحليل الـ RSI) أو استخدم البيانات التجريبية.';
+    return;
+  }
+  
+  // لضمان أن آخر سعر هو الأحدث (كما هو مفترض في المنطق)
+  let closes = prices.slice(-200); 
+  
+  status.textContent = `تحليل ${closes.length} نقطة سعر...`;
+
+  // 1. حساب المؤشرات
+  let ema50 = ema(closes,50).slice(-1)[0] || null;
+  let ema200 = ema(closes,200).slice(-1)[0] || null;
+  let mac = macd(closes,12,26,9);
+  let macHist = mac.hist.slice(-1)[0] || 0;
+  let macLine = mac.macd.slice(-1)[0] || 0;
+  let macSig = mac.signal.slice(-1)[0] || 0;
+  let rsiNow = rsi(closes,14).slice(-1)[0] || 50;
+
+  // 2. تحليل الاتجاه
+  let trendBull = (ema50 !== null && ema200 !== null) ? (ema50 > ema200) : null;
+  let trendBear = (ema50 !== null && ema200 !== null) ? (ema50 < ema200) : null;
+
+  // 3. نظام النقاط (Score System)
+  let score = 0;
+  let maxScore = 0;
+  const pricePrecision = 0.0000001; // للعملات و MACD
+
+  // Trend (EMA50 vs EMA200) - وزن 3
+  maxScore += 3;
+  if(trendBull) score += 3;
+  if(trendBear) score -= 3;
+  
+  // MACD Hist (Momentum Strength) - وزن 3
+  maxScore += 3;
+  if(macHist > pricePrecision) score += 3;
+  if(macHist < -pricePrecision) score -= 3;
+  
+  // RSI Zone (Overbought/Oversold Filter) - وزن 2
+  maxScore += 2;
+  // تفضيل الشراء في المنطقة المحايدة/الصعودية
+  if(rsiNow > 45 && rsiNow <= 70) score += 2; 
+  // تفضيل البيع في المنطقة المحايدة/الهبوطية
+  if(rsiNow < 55 && rsiNow >= 30) score -= 2; 
+
+  // MACD Cross (Signal line vs MACD line) - وزن 1
+  maxScore += 1;
+  if(macLine > macSig && macLine - macSig > pricePrecision) score += 1;
+  if(macLine < macSig && macSig - macLine > pricePrecision) score -= 1;
+  
+  // Recent Slope (Micro-trend Confirmation) - وزن 1
+  maxScore += 1;
+  let slope = closes[closes.length-1] - closes[Math.max(0,closes.length-6)];
+  if(slope > 0) score += 1; 
+  if(slope < 0) score -= 1;
+
+  // 4. ترجمة النتيجة إلى نسبة ثقة
+  // Normalize: score range [-maxScore, +maxScore]
+  let normalized = (score + maxScore) / (2 * maxScore);
+  let confPercent = Math.round(normalized * 100);
+
+  // 5. تحديد الإشارة النهائية
+  let threshold = 70; // يمكن رفعه للتشديد
+  let signal = 'neutral';
+  if(confPercent >= threshold) signal = 'buy';
+  if(confPercent <= (100 - threshold)) signal = 'sell';
+
+  // 6. تعليل الأسباب
+  let reasonsArr = [];
+  if(trendBull) reasonsArr.push('EMA50 فوق EMA200 (ترند صاعد)');
+  if(trendBear) reasonsArr.push('EMA50 تحت EMA200 (ترند هابط)');
+  if(macHist > pricePrecision) reasonsArr.push('MACD إيجابي (زخم نحو الأعلى)');
+  if(macHist < -pricePrecision) reasonsArr.push('MACD سلبي (زخم نحو الأسفل)');
+  if(rsiNow >= 70) reasonsArr.push('RSI في منطقة تشبع شراء (احذر)');
+  if(rsiNow <= 30) reasonsArr.push('RSI في منطقة تشبع بيع (احذر)');
+  if(Math.abs(slope) > (Math.abs(closes[closes.length-1]) * 0.0002)) reasonsArr.push('تحرك سعري حديث (ميل)');
+
+  // 7. تحديث الواجهة
+  confText.textContent = confPercent + '%';
+  let label = sigType;
+  label.className = 'sigType';
+  if(signal === 'buy'){
+    label.textContent = 'BUY';
+    label.classList.add('buy');
+    reasons.textContent = 'دخول شراء موصى به (تحقق قبل التنفيذ)';
+  }else if(signal === 'sell'){
+    label.textContent = 'SELL';
+    label.classList.add('sell');
+    reasons.textContent = 'دخول بيع موصى به (تحقق قبل التنفيذ)';
+  }else{
+    label.textContent = 'NEUTRAL';
+    label.classList.remove('buy','sell');
+    reasons.textContent = 'لا إشارة واضحة — تجنب التداول أو انتظر تأكيد.';
+  }
+
+  // تفاصيل أعمق
+  detailText.innerHTML = `<div>السوق: <strong>${marketSelect.options[marketSelect.selectedIndex].text}</strong></div>
+  <div>فريم الإشارة: <strong>${selectedMin} دقيقة</strong></div>
+  <div>نسبة الثقة: <strong>${confPercent}%</strong></div>
+  <div>RSI الآن: <strong>${(rsiNow !== null ? rsiNow.toFixed(2):'—')}</strong></div>
+  <div>MACD hist: <strong>${(macHist !== null ? macHist.toFixed(6):'—')}</strong></div>
+  <div>EMA50: <strong>${ema50 !== null ? ema50.toFixed(6):'—'}</strong> | EMA200: <strong>${ema200 !== null ? ema200.toFixed(6):'—'}</strong></div>
+  <div style="margin-top:6px;color:var(--muted)">أسباب: ${reasonsArr.length? reasonsArr.join(' • '): '—'}</div>`;
+
+  lastUpdate.textContent = 'آخر تحديث: ' + new Date().toLocaleTimeString('ar-EG', {hour: '2-digit', minute: '2-digit', second: '2-digit'});
+  status.textContent = `تم التحليل — إشارة: ${signal.toUpperCase()} — ثقة: ${confPercent}%`;
+}
+
+/* زر التحليل */
+analyzeBtn.addEventListener('click', analyzeAndSignal);
+
+/* تحديث تلقائي */
+let autoTimer = null;
+function startAuto(){
+  const sec = parseInt(autoRefresh.value)||0;
+  if(autoTimer) clearInterval(autoTimer);
+  if(sec>0){
+    autoTimer = setInterval(analyzeAndSignal, sec*1000);
+    status.textContent = `التحديث التلقائي مفعل كل ${sec} ثانية`;
+  } else {
+    status.textContent = `التحديث التلقائي متوقف`;
+  }
+}
+autoRefresh.addEventListener('change', startAuto);
+
+/* زر لصق الحافظة — بديل للموبايل (قد يتطلب إذن) */
+document.addEventListener('DOMContentLoaded', ()=> {
+  startAuto();
+});
+
+/* مفتاح المسح: dblclick على الإشارة يمسح */
+sigType.addEventListener('dblclick', ()=> {
+  priceInput.value=''; clearBtn.click();
+});
+</script>
+</body>
+</html>
